@@ -2,6 +2,8 @@
 
 A heavy, condensed display font with soft, ink-swollen edges, and a small script that turns text set in it into glossy, stippled liquid.
 
+![The word BLOOD as glossy, stippled red letters on the project website](docs/hero.png)
+
 Inspired by the [Blood programming language](https://blood-lang.org/). This is an independent project and is not affiliated with it.
 
 ## Use it
@@ -40,6 +42,8 @@ The text stays real text. The script picks the best level the browser can do:
 | `flow` | SVG filters | The same, with the stipple drifting |
 | `grains` | WebGL2 | Every dot is a particle sized by the light on it |
 
+![The four ink levels side by side: flat, filter, flow and grains](docs/levels.png)
+
 Force a level with `data-blood-ink="filter"`. The ink takes the text's CSS `color`, so it works in any colour and on dark or pale pages. People who ask for reduced motion get still versions.
 
 ## What is in the font
@@ -51,6 +55,8 @@ Force a level with `data-blood-ink="filter"`. The ink takes the text's CSS `colo
 - Cyrillic capitals for Russian, Ukrainian, Belarusian and Bulgarian.
 - Greek capitals, without accents.
 - A drop, typed as `•`.
+
+![The start of the glyph grid: capitals, the drop, figures and punctuation](docs/glyphs.png)
 
 `preview/glyphs.html` shows every glyph. Build it with `node preview/build-glyphs.mjs`.
 
@@ -64,6 +70,7 @@ Force a level with `data-blood-ink="filter"`. The ink takes the text's CSS `colo
 | `src/goo.mjs` | Rounds the corners and swells the edges |
 | `fonts/` | The compiled font: OTF, WOFF2 and a stylesheet |
 | `dist/blood-ink.js` | The ink effect, with its types and a minified copy |
+| `docs/` | Screenshots for this README |
 | `preview/` | Single-file pages: the four ink levels, and a sheet of every glyph |
 | `site/` | The website (Next.js, TypeScript, Tailwind, bun) |
 
