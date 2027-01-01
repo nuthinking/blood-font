@@ -1,0 +1,57 @@
+{
+  "name": "blood-font",
+  "version": "0.1.0",
+  "description": "Blood, a heavy condensed display font, and a small script that gives text set in it a glossy, stippled ink effect.",
+  "keywords": [
+    "font",
+    "typeface",
+    "display",
+    "webfont",
+    "webgl",
+    "svg-filter",
+    "text-effect"
+  ],
+  "homepage": "https://github.com/nuthinking/blood-font",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nuthinking/blood-font.git"
+  },
+  "bugs": "https://github.com/nuthinking/blood-font/issues",
+  "license": "(MIT AND OFL-1.1)",
+  "type": "module",
+  "main": "./dist/blood-ink.js",
+  "types": "./dist/blood-ink.d.ts",
+  "jsdelivr": "./dist/blood-ink.min.js",
+  "unpkg": "./dist/blood-ink.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/blood-ink.d.ts",
+      "default": "./dist/blood-ink.js"
+    },
+    "./min": {
+      "types": "./dist/blood-ink.d.ts",
+      "default": "./dist/blood-ink.min.js"
+    },
+    "./blood.css": "./fonts/blood.css",
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": true,
+  "files": [
+    "dist",
+    "fonts",
+    "LICENSE",
+    "OFL.txt"
+  ],
+  "scripts": {
+    "check": "runery check blood.mjs",
+    "build:font": "runery font blood.mjs --out fonts/Blood.woff2 --css fonts/blood.css && runery font blood.mjs --out fonts/Blood.otf",
+    "build:min": "esbuild dist/blood-ink.js --minify --format=esm --outfile=dist/blood-ink.min.js",
+    "build:preview": "node preview/build-demo.mjs && node preview/build-glyphs.mjs",
+    "prepack": "npm run build:min"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "runery-lang": "^1.1.1"
+  }
+}
