@@ -2,7 +2,7 @@
 
 A heavy, condensed display font with soft, ink-swollen edges, and a small script that turns text set in it into glossy, stippled liquid.
 
-![The word BLOOD as glossy, stippled red letters on the project website](docs/hero.png)
+![The word BLOOD with a drop, as glossy, stippled red letters on a dark background](docs/banner.jpg)
 
 Inspired by the [Blood programming language](https://blood-lang.org/). This is an independent project and is not affiliated with it.
 
@@ -42,7 +42,7 @@ The text stays real text. The script picks the best level the browser can do:
 | `flow` | SVG filters | The same, with the stipple drifting |
 | `grains` | WebGL2 | Every dot is a particle sized by the light on it |
 
-![The four ink levels side by side: flat, filter, flow and grains](docs/levels.png)
+![The word INK at the four levels: flat, filter, flow and grains](docs/levels.jpg)
 
 Force a level with `data-blood-ink="filter"`. The ink takes the text's CSS `color`, so it works in any colour and on dark or pale pages. People who ask for reduced motion get still versions.
 
@@ -56,7 +56,9 @@ Force a level with `data-blood-ink="filter"`. The ink takes the text's CSS `colo
 - Greek capitals, without accents.
 - A drop, typed as `•`.
 
-![The start of the glyph grid: capitals, the drop, figures and punctuation](docs/glyphs.png)
+![Every glyph in the font: capitals, figures, punctuation, accented Latin, Cyrillic and Greek](docs/glyphs.jpg)
+
+![Sample lines in red, gold, blue, green and white: English, accented Latin, Russian, Greek and figures](docs/specimen.jpg)
 
 `preview/glyphs.html` shows every glyph. Build it with `node preview/build-glyphs.mjs`.
 
@@ -70,7 +72,7 @@ Force a level with `data-blood-ink="filter"`. The ink takes the text's CSS `colo
 | `src/goo.mjs` | Rounds the corners and swells the edges |
 | `fonts/` | The compiled font: OTF, WOFF2 and a stylesheet |
 | `dist/blood-ink.js` | The ink effect, with its types and a minified copy |
-| `docs/` | Screenshots for this README |
+| `docs/` | Images for this README, photographed from pages that `preview/build-shots.mjs` writes |
 | `preview/` | Single-file pages: the four ink levels, and a sheet of every glyph |
 | `site/` | The website (Next.js, TypeScript, Tailwind, bun) |
 
