@@ -38,7 +38,8 @@ export async function ink(el, level = el.dataset.bloodInk || 'auto') {
   clear(el)
   const turn = turns.get(el)
   if (level === 'auto' || level === '') level = canGrains() ? 'grains' : still() ? 'filter' : 'flow'
-  if (level === 'flat') return level
+  // data-blood-ink-level says the element is ready. blood.css keeps marked text invisible until it is there.
+  if (level === 'flat') { el.dataset.bloodInkLevel = level; return level }
   await document.fonts.ready
   if (turns.get(el) !== turn) return level
   let instance = null

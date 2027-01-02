@@ -55,7 +55,7 @@ export function Ink({ text, level = "auto" }) {
     ink(element, level);
     return () => clear(element);
   }, [text, level]);
-  return <span ref={ref} style={{ fontFamily: "Blood" }}>{text}</span>;
+  return <span ref={ref} data-blood-ink={level} style={{ fontFamily: "Blood" }}>{text}</span>;
 }`,
   "Next.js": `// npm install blood-font
 
@@ -75,6 +75,6 @@ export function Ink({ text }: { text: string }) {
     ink(element);
     return () => clear(element);
   }, [text]);
-  return <span ref={ref} style={{ fontFamily: "Blood" }}>{text}</span>;
+  return <span ref={ref} data-blood-ink style={{ fontFamily: "Blood" }}>{text}</span>;
 }`,
 } as const;

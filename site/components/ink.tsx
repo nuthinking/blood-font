@@ -38,6 +38,8 @@ export function Ink({
   return (
     <Tag
       ref={ref as never}
+      // Marks the text as waiting for its ink, so the stylesheet hides it until the effect is on.
+      data-blood-ink={level}
       className={`font-blood inline-block leading-none ${className}`}
       style={{ ...style, color: colour }}
     >

@@ -46,6 +46,8 @@ The text stays real text. The script picks the best level the browser can do:
 
 Force a level with `data-blood-ink="filter"`. The ink takes the text's CSS `color`, so it works in any colour and on dark or pale pages. People who ask for reduced motion get still versions.
 
+Marked text stays invisible until its ink is on, so it never shows flat first. That comes from a rule in `blood.css`. If the script has not run after two seconds, the text appears as the font alone. The rule looks for the `data-blood-ink` attribute, so if you call `ink()` yourself, put the attribute on the element too: `<h1 data-blood-ink>`.
+
 ## What is in the font
 
 232 glyphs, all in one case: lowercase letters map to the capitals.
@@ -85,8 +87,7 @@ npm install
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r node_modules/runery-lang/requirements.txt
 npx runery check blood.mjs
-npx runery font blood.mjs --out fonts/Blood.woff2 --css fonts/blood.css
-npx runery font blood.mjs --out fonts/Blood.otf
+npm run build:font
 ```
 
 The font compiles and verifies. Runery's check also reports curve-smoothness warnings, so it does not pass strict mode.

@@ -1,6 +1,6 @@
 {
   "name": "blood-font",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Blood, a heavy condensed display font, and a small script that gives text set in it a glossy, stippled ink effect.",
   "keywords": [
     "font",
@@ -45,7 +45,7 @@
   ],
   "scripts": {
     "check": "runery check blood.mjs",
-    "build:font": "runery font blood.mjs --out fonts/Blood.woff2 --css fonts/blood.css && runery font blood.mjs --out fonts/Blood.otf",
+    "build:font": "runery font blood.mjs --out fonts/Blood.woff2 --css fonts/blood.css && cat src/ink-wait.css >> fonts/blood.css && runery font blood.mjs --out fonts/Blood.otf",
     "build:min": "esbuild dist/blood-ink.js --minify --format=esm --outfile=dist/blood-ink.min.js",
     "build:preview": "node preview/build-demo.mjs && node preview/build-glyphs.mjs",
     "prepack": "npm run build:min"

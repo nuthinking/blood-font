@@ -1,0 +1,9 @@
+/* Text that is going to get the ink effect stays invisible until the script has applied it, so it never shows
+   flat first. It keeps its place in the layout. If the script has not run after two seconds (it failed to
+   load, or scripting is off) the text appears anyway, as the font alone. */
+[data-blood-ink]:not([data-blood-ink="flat"]):not([data-blood-ink-level]) {
+  animation: blood-ink-wait 2s step-end;
+}
+@keyframes blood-ink-wait {
+  from { opacity: 0; }
+}

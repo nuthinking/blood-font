@@ -1,0 +1,382 @@
+/// Blood Font Promo. Twenty-four seconds, no music, and it loops.
+/// It opens inside the drop, on the moving grains, and pulls back until the drop and the word BLOOD fill the
+/// frame. A caret then types FONT, and the line shrinks to the size every later line has. From then on there is
+/// one line of type, always at the same size and place, and the caret retypes it once for each thing the font
+/// does (four fills, any colour, 232 glyphs, easy install). It ends on the drop and BLOOD FONT again, goes back
+/// into the drop, and stops on the first frame. 2D coordinates are 960 x 540 points. The pictures come from
+/// video/plates (plates.mjs).
+namespace bloodshot.blood_font_promo
+
+priv const ROOT: str = "/Users/christian/Documents/Nuthinking/blood-font"
+priv const NIGHT: ui.Color = ui.Color.srgb(10u8, 10u8, 10u8, 1.0)
+priv const RED: ui.Color = ui.Color.srgb(224u8, 22u8, 43u8, 1.0)
+priv const BONE: ui.Color = ui.Color.srgb(244u8, 239u8, 236u8, 1.0)
+priv const ASH: ui.Color = ui.Color.srgb(163u8, 154u8, 151u8, 1.0)
+priv const PINK: ui.Color = ui.Color.srgb(255u8, 45u8, 149u8, 1.0)
+priv const VIOLET: ui.Color = ui.Color.srgb(139u8, 92u8, 246u8, 1.0)
+priv const CYAN: ui.Color = ui.Color.srgb(34u8, 211u8, 238u8, 1.0)
+priv const LIME: ui.Color = ui.Color.srgb(198u8, 244u8, 50u8, 1.0)
+
+// When things happen, in milliseconds. T_ is when a line starts being typed, D_ when it starts being deleted.
+priv const T_PULL: u64 = 1600u64
+priv const PULL: u64 = 2000u64
+priv const T_FONT: u64 = 4100u64
+priv const D_BLOOD: u64 = 5500u64
+priv const T_FILLS: u64 = 5800u64
+priv const D_FILLS: u64 = 8900u64
+priv const T_ANY: u64 = 9150u64
+priv const D_ANY: u64 = 12300u64
+priv const T_GLYPHS: u64 = 12600u64
+priv const D_GLYPHS: u64 = 14000u64
+priv const T_SAMPLE: u64 = 14300u64
+priv const D_SAMPLE: u64 = 15900u64
+priv const T_INSTALL: u64 = 16200u64
+priv const D_INSTALL: u64 = 19300u64
+priv const T_AGAIN: u64 = 19650u64
+priv const T_ZOOM: u64 = 21400u64
+priv const ZOOM: u64 = 2600u64
+// The film is six turns of the four-second loop every moving plate has, so its last frame is its first.
+priv const T_OUT: u64 = 24000u64
+priv const LOOP: u64 = 4000u64
+// The four fills are cut to one after another from FILLS_CUT, each for FILL. The four colours likewise.
+priv const FILLS_CUT: u64 = 6700u64
+priv const FILL: u64 = 550u64
+priv const ANY_CUT: u64 = 10100u64
+priv const COLOUR: u64 = 450u64
+// A character is typed every TYPE milliseconds and deleted every WIPE.
+priv const TYPE: u64 = 60u64
+priv const WIPE: u64 = 25u64
+
+// Where the left and top edges of every line's plate are.
+priv const LX: f32 = 24.0
+priv const LY: f32 = 115.0
+// After the pull-back the drop and BLOOD are this much larger than a line at rest, as large as 280-point type.
+// The line shrinks to rest over SHRINK milliseconds while FONT is typed.
+priv const SHRINK: u64 = 750u64
+
+priv const NPM: str = "npm install blood-font"
+priv const CDN: str = "or two tags from a CDN. See github.com/nuthinking/blood-font"
+priv const REPO: str = "github.com/nuthinking/blood-font"
+
+// lines:begin (written by plates.mjs)
+priv const SIZE: f32 = 165.0
+priv const AT_BLOOD: u64 = 0u64
+priv const N_BLOOD: u64 = 11u64
+priv const W_BLOOD: f32 = 853.0
+priv const H_LINE: f32 = 240.0
+priv const AT_FILLS: u64 = 12u64
+priv const N_FILLS: u64 = 7u64
+priv const W_FILLS: f32 = 474.0
+priv const AT_ANY: u64 = 20u64
+priv const N_ANY: u64 = 10u64
+priv const W_ANY: f32 = 797.0
+priv const AT_GLYPHS: u64 = 31u64
+priv const N_GLYPHS: u64 = 10u64
+priv const W_GLYPHS: f32 = 774.0
+priv const AT_SAMPLE: u64 = 42u64
+priv const N_SAMPLE: u64 = 10u64
+priv const W_SAMPLE: f32 = 852.0
+priv const AT_INSTALL: u64 = 53u64
+priv const N_INSTALL: u64 = 12u64
+priv const W_INSTALL: f32 = 887.0
+priv const ENDS: [f32; 66] = [34.00, 124.58, 199.50, 260.88, 335.79, 410.69, 485.61, 523.49, 586.90, 661.81, 746.87, 818.39, 34.00, 108.91, 146.79, 210.20, 242.21, 303.59, 364.97, 439.88, 34.00, 120.41, 205.47, 287.14, 325.03, 399.94, 474.85, 536.23, 611.14, 686.05, 762.31, 34.00, 108.91, 183.82, 258.73, 296.61, 371.52, 432.90, 514.58, 588.14, 665.08, 739.99, 34.00, 120.41, 185.17, 270.23, 308.11, 435.07, 547.10, 623.36, 661.25, 734.80, 817.83, 34.00, 98.76, 185.17, 260.08, 341.76, 379.64, 411.65, 496.71, 571.62, 643.15, 729.56, 790.94, 852.32]
+// The middle of the macro plate's view inside a line plate, and its size, in points.
+priv const MACRO_X: f32 = 79.38
+priv const MACRO_Y: f32 = 140.09
+priv const MACRO_W: f32 = 66.000
+// lines:end
+
+priv fn ms(n: u64) -> u64 { bloodshot.ms(n) }
+
+/// How many of `n` characters have appeared at `t`, when one appears every `step` milliseconds from `at`.
+priv fn typed(t: u64, at: u64, step: u64, n: u64) -> u64 {
+    if t < ms(at) { return 0u64 }
+    let k = (t - ms(at)) / ms(step) + 1u64
+    if k > n { n } else { k }
+}
+
+/// Whether the caret is at work around a run of `n` characters that starts at `at`.
+priv fn busy(t: u64, at: u64, step: u64, n: u64) -> bool {
+    t + ms(80u64) >= ms(at) && t < ms(at + n * step + 220u64)
+}
+
+/// A filled rectangle.
+priv fn block(mut stage: bloodshot.Stage, x: f32, y: f32, w: f32, h: f32, ink: ui.Color) {
+    stage.fill_polygon([ui.canvas.Pt.new(x, y), ui.canvas.Pt.new(x + w, y), ui.canvas.Pt.new(x + w, y + h), ui.canvas.Pt.new(x, y + h)], ink, 1.0)
+}
+
+/// A line of small monospace type under the line of Blood, from `from` to `to`. It fades in and is cut off.
+priv fn sub(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, text: str, row: f32, size: f32, ink: ui.Color, t: u64, from: u64, to: u64) {
+    if t < ms(from) || t >= ms(to) { return }
+    stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: bloodshot.ramp(t, ms(from), ms(140u64)) })
+    bloodshot.draw_text_spec(mut v, mut stage, key, text, bloodshot.TextSpec { x: LX + ENDS[0u64] + 4.0, y: LY + H_LINE + 14.0 + row, size_pt: size, face: ui.FACE_MONO, ink: ink })
+    stage.layer_end(v)
+}
+
+@derive(Copy)
+pub struct Plates {
+    pub blood: bloodshot.VideoPlate, pub fills: bloodshot.VideoPlate, pub flow: bloodshot.VideoPlate
+    pub any: bloodshot.VideoPlate, pub pink: bloodshot.VideoPlate, pub violet: bloodshot.VideoPlate
+    pub cyan: bloodshot.VideoPlate, pub lime: bloodshot.VideoPlate
+    pub glyphs: bloodshot.VideoPlate, pub sample: bloodshot.VideoPlate, pub install: bloodshot.VideoPlate
+    pub macro: bloodshot.VideoPlate
+}
+
+@derive(Copy)
+pub struct Promo {
+    pub p: Plates
+}
+
+/// Where the camera is: the point of the layout in the middle of the frame, and how much it is enlarged.
+@derive(Copy)
+pub struct Cam { pub x: f32, pub y: f32, pub zoom: f32 }
+
+/// A camera between two others: `out` is 0 at the closer one, `near`, and 1 at the wider one, `far`. The zoom
+/// changes by equal ratios, and the middle of the frame slides at the rate the frame widens.
+priv fn between(near: Cam, far: Cam, out: f32, creep: f32) -> Cam {
+    let zoom = far.zoom * std.f32.pow(near.zoom / far.zoom, 1.0 - out) * creep
+    let k = ui.clamp01((1.0 - far.zoom / zoom) / (1.0 - far.zoom / near.zoom))
+    Cam { x: far.x + (near.x - far.x) * k, y: far.y + (near.y - far.y) * k, zoom: zoom }
+}
+
+/// A rectangle of the layout as the camera sees it.
+priv fn seen(c: Cam, x: f32, y: f32, w: f32, h: f32) -> ui.Rect {
+    ui.Rect.new(480.0 + (x - c.x) * c.zoom, 270.0 + (y - c.y) * c.zoom, w * c.zoom, h * c.zoom)
+}
+
+/// A line with its grains, as far as the caret has got: the first `shown` characters of the line whose plate is
+/// `plate`, whose characters start at `at` in ENDS.
+priv fn line(mut stage: bloodshot.Stage, c: Cam, loop_t: u64, plate: bloodshot.VideoPlate, at: u64, w: f32, shown: u64) {
+    if shown == 0u64 { return }
+    stage.video_clipped(plate, loop_t, seen(c, LX, LY, w, H_LINE), ui.Rect.new(-9000.0, -9000.0, 9000.0 + 480.0 + (LX + ENDS[at + shown] - c.x) * c.zoom, 18000.0), 1.0, false)
+}
+
+impl bloodshot.Painter for Promo {
+    fn draw(r: Promo, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let loop_t = t % ms(LOOP)
+        // Three places for the camera: inside the drop, on the drop and BLOOD filling the frame, and at rest.
+        let macro = Cam { x: LX + MACRO_X, y: LY + MACRO_Y, zoom: 960.0 / MACRO_W }
+        let hero = Cam { x: LX + (ENDS[0u64] + ENDS[6u64]) * 0.5, y: LY + 24.0 + SIZE * 0.59, zoom: 280.0 / SIZE }
+        let rest = Cam { x: 480.0, y: 270.0, zoom: 1.0 }
+        let cam = if t < ms(T_PULL + PULL) {
+            // Out of the drop. Before the pull-back the frame creeps in a little, so the close-up is never still.
+            let out = bloodshot.ease_at(bloodshot.Ease.Bezier { x1: 0.55, y1: 0.0, x2: 0.2, y2: 1.0 }, bloodshot.ramp(t, ms(T_PULL), ms(PULL)))
+            between(macro, hero, out, 1.0 + 0.05 * bloodshot.ramp(t, 0u64, ms(T_PULL)) * (1.0 - out))
+        } else if t < ms(T_ZOOM) {
+            // The line shrinks to rest while FONT is typed, and stays there. It starts a little before the first
+            // letter, so there is room for it.
+            between(hero, rest, bloodshot.ease_at(bloodshot.Ease.Bezier { x1: 0.3, y1: 0.0, x2: 0.2, y2: 1.0 }, bloodshot.ramp(t, ms(T_FONT - 250u64), ms(SHRINK))), 1.0)
+        } else {
+            // Back into the drop, to stop where the film began.
+            between(macro, rest, 1.0 - bloodshot.ease_at(bloodshot.Ease.Bezier { x1: 0.7, y1: 0.0, x2: 0.35, y2: 1.0 }, bloodshot.ramp(t, ms(T_ZOOM), ms(ZOOM))), 1.0)
+        }
+        let root_st = v.style(ui.Style { bg: .Some(NIGHT) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.bleed_begin(v)
+            // One line, and the caret that edits it. `at` is where the caret stands, as a place in ENDS, and
+            // `ink` the colour of the line, which the caret takes.
+            let at = AT_BLOOD
+            let ink = RED
+            if t < ms(T_FILLS) {
+                // The drop and BLOOD, then FONT typed after it, then all of it deleted.
+                let shown = 6u64 + typed(t, T_FONT, 80u64, 5u64) - typed(t, D_BLOOD, WIPE, N_BLOOD)
+                line(mut stage, cam, loop_t, r.p.blood, AT_BLOOD, W_BLOOD, shown)
+                at = AT_BLOOD + shown
+            } else if t < ms(T_ANY) {
+                let shown = typed(t, T_FILLS, TYPE, N_FILLS) - typed(t, D_FILLS, WIPE, N_FILLS)
+                let whole = ui.Rect.new(LX, LY, W_FILLS, H_LINE)
+                // The four fills, cut to one after another: the font alone, the SVG filter, the filter moving, the grains.
+                if t >= ms(FILLS_CUT) && t < ms(FILLS_CUT + FILL) {
+                    stage.image(1u32, whole, 1.0)
+                } else if t >= ms(FILLS_CUT + FILL) && t < ms(FILLS_CUT + 2u64 * FILL) {
+                    stage.image(2u32, whole, 1.0)
+                } else if t >= ms(FILLS_CUT + 2u64 * FILL) && t < ms(FILLS_CUT + 3u64 * FILL) {
+                    stage.video(r.p.flow, t - ms(FILLS_CUT + 2u64 * FILL), whole, 1.0)
+                } else {
+                    line(mut stage, cam, loop_t, r.p.fills, AT_FILLS, W_FILLS, shown)
+                }
+                at = AT_FILLS + shown
+            } else if t < ms(T_GLYPHS) {
+                let shown = typed(t, T_ANY, TYPE, N_ANY) - typed(t, D_ANY, WIPE, N_ANY)
+                let whole = ui.Rect.new(LX, LY, W_ANY, H_LINE)
+                // Four colours, cut to one after another, and back to red.
+                if t >= ms(ANY_CUT) && t < ms(ANY_CUT + COLOUR) {
+                    stage.video(r.p.pink, loop_t, whole, 1.0)
+                    ink = PINK
+                } else if t >= ms(ANY_CUT + COLOUR) && t < ms(ANY_CUT + 2u64 * COLOUR) {
+                    stage.video(r.p.violet, loop_t, whole, 1.0)
+                    ink = VIOLET
+                } else if t >= ms(ANY_CUT + 2u64 * COLOUR) && t < ms(ANY_CUT + 3u64 * COLOUR) {
+                    stage.video(r.p.cyan, loop_t, whole, 1.0)
+                    ink = CYAN
+                } else if t >= ms(ANY_CUT + 3u64 * COLOUR) && t < ms(ANY_CUT + 4u64 * COLOUR) {
+                    stage.video(r.p.lime, loop_t, whole, 1.0)
+                    ink = LIME
+                } else {
+                    line(mut stage, cam, loop_t, r.p.any, AT_ANY, W_ANY, shown)
+                }
+                at = AT_ANY + shown
+            } else if t < ms(T_SAMPLE) {
+                let shown = typed(t, T_GLYPHS, TYPE, N_GLYPHS) - typed(t, D_GLYPHS, WIPE, N_GLYPHS)
+                line(mut stage, cam, loop_t, r.p.glyphs, AT_GLYPHS, W_GLYPHS, shown)
+                at = AT_GLYPHS + shown
+            } else if t < ms(T_INSTALL) {
+                let shown = typed(t, T_SAMPLE, TYPE, N_SAMPLE) - typed(t, D_SAMPLE, WIPE, N_SAMPLE)
+                line(mut stage, cam, loop_t, r.p.sample, AT_SAMPLE, W_SAMPLE, shown)
+                at = AT_SAMPLE + shown
+            } else if t < ms(T_AGAIN) {
+                let shown = typed(t, T_INSTALL, TYPE, N_INSTALL) - typed(t, D_INSTALL, WIPE, N_INSTALL)
+                line(mut stage, cam, loop_t, r.p.install, AT_INSTALL, W_INSTALL, shown)
+                at = AT_INSTALL + shown
+            } else {
+                // The drop comes back, and BLOOD FONT after it.
+                let shown = typed(t, T_AGAIN, TYPE, N_BLOOD)
+                line(mut stage, cam, loop_t, r.p.blood, AT_BLOOD, W_BLOOD, shown)
+                at = AT_BLOOD + shown
+            }
+            // The close-up of the drop is its own sharper recording. It gives way to the line's plate as that shrinks.
+            let close = ui.clamp01((cam.zoom - 3.0) / 3.0)
+            if close > 0.0 {
+                stage.video(r.p.macro, loop_t, seen(cam, LX + MACRO_X - MACRO_W * 0.5, LY + MACRO_Y - MACRO_W * 0.28125, MACRO_W, MACRO_W * 0.5625), close)
+            }
+            // The caret is there from the end of the pull-back until the way back into the drop. It is steady
+            // while it types or deletes, and blinks while it waits.
+            if t >= ms(T_PULL + PULL - 150u64) && t < ms(T_ZOOM) {
+                let working = busy(t, T_FONT, 80u64, 5u64) || busy(t, D_BLOOD, WIPE, N_BLOOD)
+                    || busy(t, T_FILLS, TYPE, N_FILLS) || busy(t, D_FILLS, WIPE, N_FILLS) || busy(t, T_ANY, TYPE, N_ANY) || busy(t, D_ANY, WIPE, N_ANY)
+                    || busy(t, T_GLYPHS, TYPE, N_GLYPHS) || busy(t, D_GLYPHS, WIPE, N_GLYPHS) || busy(t, T_SAMPLE, TYPE, N_SAMPLE) || busy(t, D_SAMPLE, WIPE, N_SAMPLE)
+                    || busy(t, T_INSTALL, TYPE, N_INSTALL) || busy(t, D_INSTALL, WIPE, N_INSTALL) || busy(t, T_AGAIN, TYPE, N_BLOOD)
+                if working || (t / ms(400u64)) % 2u64 == 0u64 {
+                    let bar = seen(cam, LX + ENDS[at] + 4.0, LY + 24.0 + SIZE * 0.2, SIZE * 0.055, SIZE * 0.78)
+                    block(mut stage, bar.x, bar.y, bar.w, bar.h, ink)
+                }
+            }
+            stage.bleed_end(v)
+
+            // What each line means in code, in small type under it.
+            sub(mut v, mut stage, "s_flat", "data-blood-ink=\"flat\"", 0.0, 22.0, BONE, t, FILLS_CUT, FILLS_CUT + FILL)
+            sub(mut v, mut stage, "s_filter", "data-blood-ink=\"filter\"", 0.0, 22.0, BONE, t, FILLS_CUT + FILL, FILLS_CUT + 2u64 * FILL)
+            sub(mut v, mut stage, "s_flow", "data-blood-ink=\"flow\"", 0.0, 22.0, BONE, t, FILLS_CUT + 2u64 * FILL, FILLS_CUT + 3u64 * FILL)
+            sub(mut v, mut stage, "s_grains", "data-blood-ink=\"grains\"", 0.0, 22.0, BONE, t, FILLS_CUT + 3u64 * FILL, D_FILLS)
+            sub(mut v, mut stage, "s_pink", "color: #ff2d95;", 0.0, 22.0, PINK, t, ANY_CUT, ANY_CUT + COLOUR)
+            sub(mut v, mut stage, "s_violet", "color: #8b5cf6;", 0.0, 22.0, VIOLET, t, ANY_CUT + COLOUR, ANY_CUT + 2u64 * COLOUR)
+            sub(mut v, mut stage, "s_cyan", "color: #22d3ee;", 0.0, 22.0, CYAN, t, ANY_CUT + 2u64 * COLOUR, ANY_CUT + 3u64 * COLOUR)
+            sub(mut v, mut stage, "s_lime", "color: #c6f432;", 0.0, 22.0, LIME, t, ANY_CUT + 3u64 * COLOUR, ANY_CUT + 4u64 * COLOUR)
+            sub(mut v, mut stage, "s_red", "color: #e0162b;", 0.0, 22.0, RED, t, ANY_CUT + 4u64 * COLOUR, D_ANY)
+            sub(mut v, mut stage, "s_glyphs", "Capitals, figures, punctuation, accents.", 0.0, 22.0, BONE, t, T_GLYPHS + 600u64, D_GLYPHS)
+            sub(mut v, mut stage, "s_sample", "Latin, Cyrillic, Greek.", 0.0, 22.0, BONE, t, T_SAMPLE + 600u64, D_SAMPLE)
+            sub(mut v, mut stage, "s_npm", NPM, 0.0, 26.0, BONE, t, T_INSTALL + 720u64, D_INSTALL)
+            sub(mut v, mut stage, "s_cdn", CDN, 44.0, 16.0, ASH, t, T_INSTALL + 1000u64, D_INSTALL)
+            sub(mut v, mut stage, "s_repo", REPO, 0.0, 20.0, ASH, t, T_AGAIN + 700u64, T_ZOOM)
+        }
+    }
+}
+
+/// No music: one sound for each thing that happens on screen, and silence between them.
+priv fn soundtrack() -> audio.Buffer {
+    let track = audio.sfx.Track.new(ms(T_OUT), 48000u32)
+    // Inside the drop: a low drop in pitch, then a long rush for the pull-back and a thud as it lands.
+    track.sub_lock(ms(200u64), 64.0, 44.0, 1300.0, 0.3)
+    track.sweep(ms(T_PULL), 1900.0, 300.0, 2600.0, 0.8, -0.2, 0.2, 0.2)
+    track.sub_lock(ms(T_PULL + PULL - 400u64), 80.0, 40.0, 700.0, 0.36)
+    // A key for every character typed, and one low tap for every line deleted.
+    for i in 0..5 { track.key_tick(ms(T_FONT + 80u64 * i), -0.1, 0.26) }
+    for i in 0..N_FILLS { track.key_tick(ms(T_FILLS + TYPE * i), -0.1, 0.24) }
+    for i in 0..N_ANY { track.key_tick(ms(T_ANY + TYPE * i), -0.1, 0.24) }
+    for i in 0..N_GLYPHS { track.key_tick(ms(T_GLYPHS + TYPE * i), -0.1, 0.24) }
+    for i in 0..N_SAMPLE { track.key_tick(ms(T_SAMPLE + TYPE * i), -0.1, 0.24) }
+    for i in 0..N_INSTALL { track.key_tick(ms(T_INSTALL + TYPE * i), -0.1, 0.24) }
+    for i in 0..N_BLOOD { track.key_tick(ms(T_AGAIN + TYPE * i), -0.1, 0.24) }
+    track.tap(ms(D_BLOOD), 110.0, 0.6, 90.0, 0.4, 0.0, 0.4)
+    track.tap(ms(D_FILLS), 110.0, 0.6, 90.0, 0.4, 0.0, 0.4)
+    track.tap(ms(D_ANY), 110.0, 0.6, 90.0, 0.4, 0.0, 0.4)
+    track.tap(ms(D_GLYPHS), 110.0, 0.6, 90.0, 0.4, 0.0, 0.4)
+    track.tap(ms(D_SAMPLE), 110.0, 0.6, 90.0, 0.4, 0.0, 0.4)
+    track.tap(ms(D_INSTALL), 110.0, 0.6, 90.0, 0.4, 0.0, 0.4)
+    // The four fills and the five colours: a tap for each cut, rising.
+    for i in 0..4 { track.tap(ms(FILLS_CUT + FILL * i), 170.0 + 36.0 * i.to_f64(), 0.6, 90.0, 0.4, -0.3 + 0.2 * i.to_f32(), 0.5) }
+    for i in 0..5 { track.tap(ms(ANY_CUT + COLOUR * i), 170.0 + 32.0 * i.to_f64(), 0.6, 90.0, 0.4, -0.4 + 0.2 * i.to_f32(), 0.5) }
+    // The install line lands with a stamp. The way back into the drop is a rising rush.
+    track.stamp_thunk(ms(T_INSTALL + 720u64), 0.0, 0.36)
+    track.sweep(ms(T_ZOOM), 2500.0, 260.0, 2400.0, 0.8, 0.2, -0.2, 0.2)
+    track.master_clean(-21.5, -2.5)
+}
+
+pub fn promo_scene(p: Plates) -> bloodshot.Scene<Promo> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Drop")
+    seq.seek(ms(T_FONT))
+    let _ = seq.beat("Font")
+    seq.seek(ms(T_FILLS))
+    let _ = seq.beat("Fills")
+    seq.seek(ms(T_ANY))
+    let _ = seq.beat("Colour")
+    seq.seek(ms(T_GLYPHS))
+    let _ = seq.beat("Glyphs")
+    seq.seek(ms(T_INSTALL))
+    let _ = seq.beat("Install")
+    seq.seek(ms(T_AGAIN))
+    let _ = seq.beat("Again")
+    seq.seek(ms(T_OUT))
+
+    let path = "target/blood_font_promo.wav"
+    bloodshot.write_wav_i16(path, soundtrack())?
+    let dir = "${ROOT}/video/plates"
+    bloodshot.Scene<Promo> {
+        title: "Blood Font Promo", duration_ns: ms(T_OUT), tl: seq.compile_timeline()?
+        // Eight shutter samples a frame, so the two drop moves smear instead of strobing.
+        spec: bloodshot.CanvasSpec { shutter_samples: bloodshot.SubSamples(8u8), ..bloodshot.CanvasSpec.hd1080p60() }
+        rig: Promo { p: p }
+        images: [
+            bloodshot.ImageSpec { slot: 1u32, path: "${dir}/fills_flat.png" }
+            bloodshot.ImageSpec { slot: 2u32, path: "${dir}/fills_filter.png" }
+        ]
+        cuts: [
+            ms(FILLS_CUT), ms(FILLS_CUT + FILL), ms(FILLS_CUT + 2u64 * FILL), ms(FILLS_CUT + 3u64 * FILL)
+            ms(ANY_CUT), ms(ANY_CUT + COLOUR), ms(ANY_CUT + 2u64 * COLOUR), ms(ANY_CUT + 3u64 * COLOUR), ms(ANY_CUT + 4u64 * COLOUR)
+        ]
+        auto_glide: false
+        audio: [bloodshot.AudioClip.single(path)]
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let dir = "${ROOT}/video/plates"
+            let blood = bloodshot.VideoSource.open("${dir}/blood.mp4")?
+            defer blood.close()
+            let fills = bloodshot.VideoSource.open("${dir}/fills.mp4")?
+            defer fills.close()
+            let flow = bloodshot.VideoSource.open("${dir}/fills_flow.mp4")?
+            defer flow.close()
+            let any = bloodshot.VideoSource.open("${dir}/any.mp4")?
+            defer any.close()
+            let pink = bloodshot.VideoSource.open("${dir}/any_pink.mp4")?
+            defer pink.close()
+            let violet = bloodshot.VideoSource.open("${dir}/any_violet.mp4")?
+            defer violet.close()
+            let cyan = bloodshot.VideoSource.open("${dir}/any_cyan.mp4")?
+            defer cyan.close()
+            let lime = bloodshot.VideoSource.open("${dir}/any_lime.mp4")?
+            defer lime.close()
+            let glyphs = bloodshot.VideoSource.open("${dir}/glyphs.mp4")?
+            defer glyphs.close()
+            let sample = bloodshot.VideoSource.open("${dir}/sample.mp4")?
+            defer sample.close()
+            let install = bloodshot.VideoSource.open("${dir}/install.mp4")?
+            defer install.close()
+            let macro = bloodshot.VideoSource.open("${dir}/macro.mp4")?
+            defer macro.close()
+            let plates = Plates {
+                blood: blood.plate(), fills: fills.plate(), flow: flow.plate()
+                any: any.plate(), pink: pink.plate(), violet: violet.plate(), cyan: cyan.plate(), lime: lime.plate()
+                glyphs: glyphs.plate(), sample: sample.plate(), install: install.plate(), macro: macro.plate()
+            }
+            bloodshot.run_cli(promo_scene(plates)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("Blood Font Promo: ${e.detail}"); 1u8 }
+        }
+    }
+}

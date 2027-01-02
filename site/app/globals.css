@@ -53,3 +53,14 @@ body {
 .scroll-x::-webkit-scrollbar-thumb:hover {
   background: var(--color-blood);
 }
+
+/* The same rule as blood.css, which this site does not load: text that is going to get the ink effect stays
+   invisible until the script has applied it, and appears anyway after two seconds if it never does. */
+[data-blood-ink]:not([data-blood-ink="flat"]):not([data-blood-ink-level]) {
+  animation: blood-ink-wait 2s step-end;
+}
+@keyframes blood-ink-wait {
+  from {
+    opacity: 0;
+  }
+}

@@ -3,3 +3,5 @@ node_modules/
 .DS_Store
 *.tgz
 preview/shots/
+video/plates/
+video/blood-font-promo.mp4
